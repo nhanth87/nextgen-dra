@@ -14,23 +14,24 @@ import java.util.Map;
 @ApplicationScoped
 public class TelemetryResource {
 
-    private final TelemetryPort port;
+    private final AdminPort admin;
 
     @Inject
-    public TelemetryResource(TelemetryPort port) {
-        this.port = port;
+    public TelemetryResource(AdminPort admin) {
+        this.admin = admin;
     }
 
     public TelemetryResource() {
-        this(TelemetryPort.NOOP);
+        this(AdminPort.NOOP);
     }
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Map<String, Object> telemetry() {
+        TelemetryPort port = admin.telemetry();
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("live", port.live());
-        out.put("counters", port.snapshot());
+        out.put("live", port != null && port.live());
+        out.put("counters", port == null ? Map.of() : port.snapshot());
         return out;
     }
 }
